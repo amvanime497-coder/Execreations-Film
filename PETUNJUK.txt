@@ -1,0 +1,10 @@
+MOVEXA — PATCH LOGO TEKS MvX
+
+ZIP ini hanya berisi file yang ditambah atau diperbaiki.
+1. Ekstrak ZIP.
+2. Salin index.html, style.css, manifest.webmanifest, dan folder icons ke folder utama project asli.
+3. Timpa file dengan nama yang sama.
+4. Upload ulang website.
+
+Logo menggunakan tulisan MvX saja (Mv putih gading, X merah), tanpa ilustrasi. Nama aplikasi PWA: Movexa.
+Catatan: patch branding/PWA ini tidak mengubah katalog atau sumber video film. Uji tampilan setelah upload.
