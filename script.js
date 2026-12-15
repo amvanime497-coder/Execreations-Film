@@ -5,6 +5,37 @@ const WATCH_URL = "http://154.203.167.94/?s="; // sesuaikan dengan format pencar
 const POSTER_SENDIRI = {
  // "The Conjuring": "poster/conjuring.jpg",
 };
+
+// ===== RATING (V16) =====
+// rating 0 / kosong -> pakai RATING_FIX (film-baru.js); kalau tetap kosong -> perkiraan dari popularitas, tampil dengan tanda "~"
+function rt(m){return (m.est?"~":"")+Number(m.rating).toFixed(1);}
+function fixRatings(){movies.forEach(m=>{if(!m.rating||isNaN(m.rating)){const f=(typeof RATING_FIX!=="undefined"&&RATING_FIX[m.title])||0;if(f){m.rating=f;m.est=false;}else{const p=isNaN(m.popularity)?40:m.popularity;m.rating=Math.round(Math.min(7.6,Math.max(5.2,5.0+p/100*3.2))*10)/10;m.est=true;}}});}
+// ===== POSTER ILUSTRASI (V16, tanpa API & tanpa internet) =====
+// Film tanpa link poster otomatis dapat poster bergambar (SVG) sesuai genre + judul. Poster asli: isi poster-links.json.
+const PAL={horror:["#1a0a12","#5a0f1f","#e8c35a"],scifi:["#050b24","#1b2a6b","#6fd3ff"],action:["#2a0a05","#a3250c","#ffcf4a"],comedy:["#3a1c6b","#e0559b","#ffe27a"],romance:["#3b0b2a","#c93a6b","#ffd1dc"],fantasy:["#0e1f3b","#5b3aa8","#f4d77a"],thriller:["#0b0f14","#2c3e50","#e74c3c"],animation:["#0b3b5b","#17a3b8","#ffe066"],war:["#1c1b14","#5a5a3a","#e8d9a0"],drama:["#1a1423","#4a3a5c","#f1c27d"],adventure:["#0b2e1f","#2f7a4f","#f0c05a"],family:["#12304a","#3f8fc4","#ffd966"],film:["#101010","#3a3a3a","#e0b84a"]};
+const ART={
+horror:'<circle cx="190" cy="120" r="42" fill="#f5e9c8"/><path d="M0 330 L50 260 H85 L110 205 L135 260 H200 L225 235 L255 260 H300 V330Z" fill="#07070a"/><rect x="104" y="272" width="14" height="26" fill="#e8c35a"/>',
+scifi:'<g fill="#fff"><circle cx="40" cy="80" r="2"/><circle cx="250" cy="60" r="2"/><circle cx="270" cy="170" r="1.5"/><circle cx="60" cy="200" r="1.5"/></g><circle cx="150" cy="170" r="70" fill="#6fd3ff" opacity=".85"/><ellipse cx="150" cy="170" rx="115" ry="22" fill="none" stroke="#ffd37a" stroke-width="7" transform="rotate(-18 150 170)"/>',
+action:'<polygon points="150,60 175,130 245,100 205,165 270,200 195,215 215,285 150,240 85,285 105,215 30,200 95,165 55,100 125,130" fill="#ffcf4a"/><polygon points="150,110 165,160 205,150 180,185 215,215 165,215 150,255 135,215 85,215 120,185 95,150 135,160" fill="#e8420f"/>',
+comedy:'<circle cx="150" cy="180" r="85" fill="#ffe27a"/><circle cx="122" cy="155" r="10" fill="#3a1c6b"/><circle cx="178" cy="155" r="10" fill="#3a1c6b"/><path d="M100 195 Q150 260 200 195Z" fill="#3a1c6b"/>',
+romance:'<path d="M150 270 C40 190 70 100 150 150 C230 100 260 190 150 270Z" fill="#ff7a9c"/><path d="M150 270 C95 215 105 150 150 175Z" fill="#ffd1dc" opacity=".45"/>',
+fantasy:'<circle cx="215" cy="90" r="26" fill="#f4d77a"/><path d="M40 320 V210 H70 V175 H90 V210 H120 V150 L150 120 L180 150 V210 H210 V175 H230 V210 H260 V320Z" fill="#0a1226"/><rect x="140" y="250" width="20" height="70" fill="#f4d77a"/>',
+thriller:'<path d="M110 60 L190 60 L260 330 L40 330Z" fill="#e74c3c" opacity=".25"/><path d="M0 330 V240 H30 V190 H60 V250 H90 V160 H125 V230 H150 V200 H180 V260 H215 V175 H250 V245 H300 V330Z" fill="#05070a"/>',
+animation:'<polygon points="150,70 172,130 238,132 186,172 205,236 150,198 95,236 114,172 62,132 128,130" fill="#ffe066"/><circle cx="60" cy="90" r="14" fill="#ff7a59"/><circle cx="245" cy="250" r="18" fill="#7fe0c9"/><circle cx="55" cy="270" r="10" fill="#fff" opacity=".8"/>',
+war:'<circle cx="150" cy="190" r="70" fill="#c0392b" opacity=".85"/><path d="M0 330 V270 L40 250 L70 275 L120 245 L170 280 L220 250 L300 285 V330Z" fill="#0d0d08"/>',
+drama:'<path d="M70 110 H230 V200 Q230 290 150 290 Q70 290 70 200Z" fill="#f1c27d"/><path d="M105 170 Q125 155 140 170" stroke="#1a1423" stroke-width="7" fill="none"/><path d="M160 170 Q175 155 195 170" stroke="#1a1423" stroke-width="7" fill="none"/><path d="M115 240 Q150 215 185 240" stroke="#1a1423" stroke-width="7" fill="none"/>',
+adventure:'<circle cx="215" cy="95" r="28" fill="#f0c05a"/><path d="M0 330 L90 160 L140 240 L190 140 L300 330Z" fill="#0a2418"/><path d="M90 160 L110 195 L75 195Z M190 140 L215 185 L165 185Z" fill="#fff" opacity=".85"/>',
+family:'<circle cx="220" cy="90" r="30" fill="#ffd966"/><path d="M60 320 V215 L150 140 L240 215 V320Z" fill="#fff" opacity=".92"/><path d="M45 220 L150 125 L255 220Z" fill="#e0553b"/><rect x="132" y="250" width="36" height="70" fill="#3f8fc4"/>',
+film:'<circle cx="150" cy="190" r="85" fill="none" stroke="#e0b84a" stroke-width="10"/><g fill="#e0b84a"><circle cx="150" cy="190" r="14"/><circle cx="150" cy="140" r="14"/><circle cx="150" cy="240" r="14"/><circle cx="100" cy="190" r="14"/><circle cx="200" cy="190" r="14"/></g>'};
+function genreKey(m){const g=String(m.genres||"").toLowerCase();for(const [k,w] of [["horror","horror"],["animation","animation"],["scifi","science"],["fantasy","fantasy"],["action","action"],["war","war"],["thriller","thriller"],["thriller","crime"],["thriller","mystery"],["romance","romance"],["comedy","comedy"],["family","family"],["adventure","adventure"],["drama","drama"]])if(g.includes(w))return k;return "film";}
+function wrapTitle(t){const w=String(t).split(" "),L=[];let c="";w.forEach(x=>{if((c+" "+x).trim().length>15&&c){L.push(c);c=x;}else c=(c+" "+x).trim();});if(c)L.push(c);return L.slice(0,4);}
+function artPoster(m){
+ if(m._art)return m._art; const k=genreKey(m),[c1,c2,ac]=PAL[k],ls=wrapTitle(m.title);
+ const x=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const t=ls.map((l,i)=>`<text x="150" y="${372+i*24}" font-family="Arial,sans-serif" font-weight="800" font-size="21" fill="#fff" text-anchor="middle">${x(l)}</text>`).join("");
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs><rect width="300" height="450" fill="url(#g)"/>${ART[k]}<rect y="335" width="300" height="115" fill="#000" opacity=".55"/>${t}<text x="150" y="${Math.min(440,372+ls.length*24+4)}" font-family="Arial,sans-serif" font-size="13" fill="${ac}" text-anchor="middle">${m.year||""}</text></svg>`;
+ return m._art="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
 const $ = id => document.getElementById(id);
 let homeLists = {popular:[],latest:[],classic:[]}, movies = [], filtered = [], page = 0, activeMovie = null, currentView = "all", watchLinks = {};
 const PAGE_SIZE = 30;
@@ -12,7 +43,7 @@ function uniqueByTitle(list){const seen=new Set();return list.filter(m=>{const k
 // poster-links.json: tempel link gambar di sana, format  "Judul|Tahun": "https://alamat-gambar"
 let posterLinks={};
 function manualLink(m){return (posterLinks[m.title+"|"+m.year]||posterLinks[m.title]||"").trim();}
-function img(m){return POSTER_SENDIRI[m.title]||manualLink(m)||m.poster||"";}
+function img(m){return POSTER_SENDIRI[m.title]||manualLink(m)||m.poster||artPoster(m);}
 async function loadPosterLinks(){
  try{const r=await fetch("poster-links.json",{cache:"no-store"});if(!r.ok)return;const d=await r.json();
   if(d&&typeof d==="object"&&!Array.isArray(d))posterLinks=d;}catch{}
@@ -26,12 +57,11 @@ function posterMarkup(m){
 function hueOf(t){let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;return h;}
 function fallbackMarkup(title,year){return `<div class="poster-fallback" style="--h:${hueOf(title)}"><span>EXECREATIONS</span><strong>${escapeHtml(title)}</strong><small>${year||"MOVIE"}</small></div>`;}
 function posterFailed(el){
- const card=el.closest(".movie-card"),wrap=el.closest(".poster-wrap"); if(!wrap)return;
- const title=el.alt.replace(/^Poster /,"");
+ const wrap=el.closest(".poster-wrap"); if(!wrap)return;
+ const card=el.closest(".movie-card"),title=el.alt.replace(/^Poster /,"");
  const m=movies.find(x=>x.title===title&&(!card||String(x.year)===card.dataset.year));
- const badge=wrap.querySelector(".rating")?.outerHTML||"";
- wrap.innerHTML=badge+fallbackMarkup(title,m&&m.year);
- if(m&&!m._retried){m._retried=true;m.poster="";ensurePoster(m,true);} // link rusak -> cari poster dari sumber lain
+ if(!m||el.dataset.art)return; m.poster=""; // link rusak -> pakai poster ilustrasi
+ el.dataset.art="1"; el.onerror=null; el.src=artPoster(m);
 }
 function getHistory(){try{return JSON.parse(localStorage.getItem("execMovieHistory")||"[]");}catch{return [];}}
 function saveHistory(m){
@@ -44,7 +74,7 @@ function renderHistory(){
  el.innerHTML=list.length?list.map(card).join(""):'<p class="empty">Belum ada film yang dibuka. Klik film untuk menyimpan riwayat.</p>';
  el.querySelectorAll(".movie-card").forEach((node,i)=>node.addEventListener("click",()=>openDetail(list[i],false)));
 }
-function card(m){return `<article class="movie-card" data-title="${escapeHtml(m.title)}" data-year="${m.year}"><div class="poster-wrap">${posterMarkup(m)}<span class="rating">★ ${m.rating?m.rating.toFixed(1):"—"}</span></div><h3>${escapeHtml(m.title)}</h3><span class="year">${m.year||"Tahun —"} · ★ ${m.rating?m.rating.toFixed(1)+"/10":"belum ada rating"}</span></article>`;}
+function card(m){return `<article class="movie-card" data-title="${escapeHtml(m.title)}" data-year="${m.year}"><div class="poster-wrap">${posterMarkup(m)}<span class="rating">★ ${rt(m)}</span></div><h3>${escapeHtml(m.title)}</h3><span class="year">${m.year||"Tahun —"} · ★ ${rt(m)}/10</span></article>`;}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function escapeAttr(s){return escapeHtml(s);}
 function renderGrid(id,list){$(id).innerHTML=list.length?list.map(card).join(""):'<p class="empty">Film tidak ditemukan.</p>';$(id).querySelectorAll(".movie-card").forEach(el=>el.addEventListener("click",()=>{const m=list.find(x=>x.title===el.dataset.title&&String(x.year)===el.dataset.year);if(m)openDetail(m);}));}
@@ -92,7 +122,7 @@ function applyFilters(){
  page=0;$("allTitle").textContent=q?`Hasil: ${raw}`:"Semua Film";$("allSub").textContent=`${filtered.length.toLocaleString("id-ID")} judul`;renderMore();
 }
 function renderMore(){const slice=filtered.slice(0,(page+1)*PAGE_SIZE);renderGrid("allGrid",slice);$("loadMore").style.display=slice.length<filtered.length?"block":"none";$("loadMore").textContent=`Muat lebih banyak (${filtered.length-slice.length} tersisa)`;}
-function openDetail(m,track=true){activeMovie=m;if(track)saveHistory(m);$("detailTitle").textContent=m.title;$("detailGenre").textContent=m.genres;$("detailMeta").textContent=[m.year,m.rating?`★ ${m.rating.toFixed(1)}`:"",m.director?`Sutradara: ${m.director}`:""].filter(Boolean).join(" • ");$("detailOverview").textContent=m.overview;$("detailCredits").textContent=m.cast?`Pemeran: ${m.cast}`:"";$("detailPoster").style.backgroundImage=img(m)?`url("${img(m)}")`:"none";$("detailPoster").innerHTML=img(m)?"":fallbackMarkup(m.title,m.year);$("detailBackdrop").style.backgroundImage=img(m)?`url("${img(m)}")`:"none";$("watchLink").href=watchLinks[m.title]||WATCH_URL+encodeURIComponent(m.title);$("detailModal").classList.remove("hidden");document.body.style.overflow="hidden";}
+function openDetail(m,track=true){activeMovie=m;if(track)saveHistory(m);$("detailTitle").textContent=m.title;$("detailGenre").textContent=m.genres;$("detailMeta").textContent=[m.year,`★ ${rt(m)}`,m.director?`Sutradara: ${m.director}`:""].filter(Boolean).join(" • ");$("detailOverview").textContent=m.overview;$("detailCredits").textContent=m.cast?`Pemeran: ${m.cast}`:"";$("detailPoster").style.backgroundImage=img(m)?`url("${img(m)}")`:"none";$("detailPoster").innerHTML=img(m)?"":fallbackMarkup(m.title,m.year);$("detailBackdrop").style.backgroundImage=img(m)?`url("${img(m)}")`:"none";$("watchLink").href=watchLinks[m.title]||WATCH_URL+encodeURIComponent(m.title);$("detailModal").classList.remove("hidden");document.body.style.overflow="hidden";}
 function closeDetail(){$("detailModal").classList.add("hidden");document.body.style.overflow="";}
 // ===== POSTER OTOMATIS V4 (tanpa API key) =====
 // Film yang belum punya poster dicari otomatis dari beberapa sumber, berurutan:
@@ -235,7 +265,7 @@ function applyPoster(m,url){
  if(m._hero)try{$("heroArt").style.backgroundImage=`url("${url}")`;}catch{}
 }
 const inflight=new Set(), pending=[]; let running=0;
-function ensurePoster(m,force=false){
+function ensurePoster(m,force=false){return; /* pencarian otomatis dimatikan (V16) */
  if(!m||(m.poster&&!force))return;
  const k=posterKey(m), c=posterCache[k];
  if(c&&c.u&&!force){applyPoster(m,c.u);return;}
@@ -243,7 +273,7 @@ function ensurePoster(m,force=false){
  if(inflight.has(k))return; inflight.add(k); pending.push(m); stats.total++; showStatus(); pump();
 }
 // Sumber server: /api/poster (Vercel) mencari poster dari sisi server, jadi tidak kena blokir jaringan pengunjung.
-async function posterFromServer(m){
+async function posterFromServer(m){return "";
  return `/api/poster?title=${encodeURIComponent(m.title)}&year=${m.year||""}`+(m.alt?`&alt=${encodeURIComponent(m.alt)}`:"");
 }
 async function findPoster(m){
@@ -265,7 +295,7 @@ async function pump(){
   })();
  }
 }
-function hydrateMissingPosters(){
+function hydrateMissingPosters(){return; /* dimatikan (V16) */
  // film di bagian beranda (Populer/Terbaru/Lama) diproses lebih dulu, sisanya menyusul di latar belakang
  const first=new Set([...homeLists.popular,...homeLists.latest,...homeLists.classic]);
  [...first,...movies.filter(m=>!first.has(m))].filter(m=>!m.poster).forEach(m=>ensurePoster(m));
@@ -280,7 +310,9 @@ async function loadWatchLinks(){
 // Semua data film dibaca dari index.html
 function loadCatalog(){
  movies=[...document.querySelectorAll("#allGrid .movie-card")].map(c=>({title:c.querySelector("h3").textContent,year:Number(c.dataset.year),genres:c.dataset.genres||"Genre tidak tersedia",rating:Number(c.dataset.rating),overview:c.querySelector(".desc").textContent||"Sinopsis belum tersedia.",poster:c.querySelector("img")?.getAttribute("src")||"",director:c.dataset.director,alt:c.dataset.alt||"",cast:c.dataset.cast,popularity:Number(c.dataset.pop)}));
- $("statusText").textContent="Data film: CrawlFeeds Movies Dataset, CC BY 4.0.";
+ if(typeof FILM_BARU!=="undefined"){const ada=new Set(movies.map(m=>(m.title+"-"+m.year).toLowerCase()));FILM_BARU.forEach(f=>{if(!ada.has((f.title+"-"+f.year).toLowerCase()))movies.push({director:"",alt:"",cast:"",...f});});}
+ fixRatings();
+ $("statusText").textContent="Data film: CrawlFeeds Movies Dataset (CC BY 4.0) + tambahan manual.";
  renderSections();
  hydrateMissingPosters();
 }
