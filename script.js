@@ -48,6 +48,7 @@ async function loadPosterLinks(){
  try{const r=await fetch("poster-links.json",{cache:"no-store"});if(!r.ok)return;const d=await r.json();
   if(d&&typeof d==="object"&&!Array.isArray(d))posterLinks=d;}catch{}
  movies.forEach(m=>{const l=manualLink(m);if(l&&m.poster!==l)applyPoster(m,l);});
+ try{setHero(movies.filter(m=>!/the conjuring/i.test(m.title)));}catch{}
 }
 function posterMarkup(m){
  const url=img(m);
@@ -78,6 +79,23 @@ function card(m){return `<article class="movie-card" data-title="${escapeHtml(m.
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function escapeAttr(s){return escapeHtml(s);}
 function renderGrid(id,list){$(id).innerHTML=list.length?list.map(card).join(""):'<p class="empty">Film tidak ditemukan.</p>';$(id).querySelectorAll(".movie-card").forEach(el=>el.addEventListener("click",()=>{const m=list.find(x=>x.title===el.dataset.title&&String(x.year)===el.dataset.year);if(m)openDetail(m);}));}
+// ===== FILM HERO BERGANTI TIAP HARI (V17) =====
+// Dipilih dari film yang punya poster asli, sinopsis, dan rating bagus. Hari yang sama = film yang sama; besok otomatis ganti.
+function setHero(list){
+ const asli=m=>POSTER_SENDIRI[m.title]||manualLink(m)||m.poster;
+ let pool=list.filter(m=>asli(m)&&m.year>=2000&&m.rating>=6.5&&!m.est&&m.popularity>=60&&m.overview&&!/belum tersedia|dapat ditambahkan/i.test(m.overview));
+ if(!pool.length)pool=list.filter(m=>asli(m)&&m.year>=2000&&m.rating>=6.5&&!m.est);
+ if(!pool.length)pool=list.filter(m=>asli(m));
+ if(!pool.length)return;
+ pool=[...pool].sort((a,b)=>(a.title+a.year).localeCompare(b.title+b.year)); // urutan tetap supaya pilihan harian konsisten
+ const hari=new Date().toLocaleDateString("en-CA"); let h=0;
+ for(const c of hari)h=(h*31+c.charCodeAt(0))>>>0;
+ const hero=pool[h%pool.length];
+ pool.forEach(m=>{m._hero=false;}); hero._hero=true;
+ $("heroTitle").innerHTML=`${escapeHtml(hero.title)}<br><span>${hero.year||"Film pilihan"}.</span>`;
+ $("heroDesc").textContent=hero.overview;$("heroYear").textContent=hero.year||"MOVIE COLLECTION";
+ $("heroArt").style.backgroundImage=`url("${img(hero)}")`;$("heroDetail").onclick=()=>openDetail(hero);
+}
 function renderSections(){
  const isConjuring = m => /the conjuring/i.test(m.title);
  const homeMovies = movies.filter(m=>!isConjuring(m));
@@ -86,7 +104,7 @@ function renderSections(){
  const classic=[...homeMovies].filter(m=>m.year&&m.year<1990).sort((a,b)=>b.rating-a.rating);
  homeLists={popular:sorted.slice(0,14),latest:latest.slice(0,14),classic:classic.slice(0,14)};
  renderGrid("popularGrid",[...homeLists.popular,...homeLists.popular]);renderGrid("latestGrid",[...homeLists.latest,...homeLists.latest]);renderGrid("classicGrid",[...homeLists.classic,...homeLists.classic]);
- const hero=latest.find(m=>m.poster)||latest[0]||homeMovies[0];if(hero){$("heroTitle").innerHTML=`${escapeHtml(hero.title)}<br><span>${hero.year||"Film pilihan"}.</span>`;$("heroDesc").textContent=hero.overview;$("heroYear").textContent=hero.year||"MOVIE COLLECTION";$("heroArt").style.backgroundImage=`url("${img(hero)}")`;$("heroDetail").onclick=()=>openDetail(hero);}
+ setHero(homeMovies);
  const genres=[...new Set(movies.flatMap(m=>m.genres.split(",").map(g=>g.trim())).filter(Boolean))].sort();
  $("genreFilter").innerHTML='<option value="">Semua genre</option>'+genres.map(g=>`<option>${escapeHtml(g)}</option>`).join("");
  $("countText").textContent=`${movies.length.toLocaleString("id-ID")} film tersedia`;
