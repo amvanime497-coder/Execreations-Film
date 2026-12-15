@@ -132,6 +132,7 @@ function closeDetail(){$("detailModal").classList.add("hidden");document.body.st
 //  4) TMDB (opsional, isi TMDB_API_KEY)
 // Setiap URL poster dites dulu (gambar benar-benar bisa dimuat) sebelum dipakai.
 // Hasil disimpan di browser; yang gagal dicoba lagi setelah 10 menit.
+// Isi dengan API key TMDB (gratis): https://www.themoviedb.org/settings/api  -> "API Key (v3 auth)"
 const TMDB_API_KEY = "";
 // ===== GOOGLE (poster dari Google Images) =====
 // Google tidak punya link gambar langsung tanpa kunci, jadi pakai Google Custom Search (gratis 100 pencarian/hari):
@@ -246,9 +247,26 @@ async function posterFromItunes(m){
 // Sumber 4: TMDB (hanya jika TMDB_API_KEY diisi)
 async function posterFromTmdb(m){
  if(!TMDB_API_KEY)return "";
- const d=await getJSON(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(m.title)}&year=${m.year||""}`);
- const r=d&&d.results&&d.results.find(x=>x.poster_path&&titleSimilar(x.title||"",m.title));
- return r?"https://image.tmdb.org/t/p/w500"+r.poster_path:"";
+ const B="https://api.themoviedb.org/3",K="api_key="+TMDB_API_KEY;
+ const names=[m.title].concat(m.alt?[m.alt]:[]);
+ let hit=null;
+ for(const lang of ["id-ID","en-US"]){
+  for(const q of names){
+   const d=await getJSON(`${B}/search/movie?${K}&language=${lang}&query=${encodeURIComponent(q)}`);
+   const list=((d&&d.results)||[]).filter(x=>x.poster_path&&(titleSimilar(x.title||"",q)||titleSimilar(x.original_title||"",q)));
+   const yr=x=>Number(String(x.release_date||"").slice(0,4))||0;
+   hit=list.find(x=>m.year&&yr(x)===m.year)||list.find(x=>m.year&&Math.abs(yr(x)-m.year)<=1)||(!m.year?list[0]:null);
+   if(hit)break;
+  }
+  if(hit)break;
+ }
+ if(!hit)return "";
+ // prioritas poster: bahasa Indonesia -> Inggris -> bahasa lain -> tanpa teks -> poster bawaan
+ const im=await getJSON(`${B}/movie/${hit.id}/images?${K}&include_image_language=id,en,null`);
+ const ps=(im&&im.posters)||[];
+ const best=l=>ps.filter(p=>l==="any"?true:(l===null?!p.iso_639_1:p.iso_639_1===l)).sort((a,b)=>b.vote_average-a.vote_average)[0];
+ const pick=best("id")||best("en")||best("any")||best(null);
+ return "https://image.tmdb.org/t/p/w500"+(pick?pick.file_path:hit.poster_path);
 }
 function applyPoster(m,url){
  {const ml=manualLink(m);if(ml)url=ml;}
@@ -265,7 +283,7 @@ function applyPoster(m,url){
  if(m._hero)try{$("heroArt").style.backgroundImage=`url("${url}")`;}catch{}
 }
 const inflight=new Set(), pending=[]; let running=0;
-function ensurePoster(m,force=false){return; /* pencarian otomatis dimatikan (V16) */
+function ensurePoster(m,force=false){
  if(!m||(m.poster&&!force))return;
  const k=posterKey(m), c=posterCache[k];
  if(c&&c.u&&!force){applyPoster(m,c.u);return;}
@@ -277,7 +295,7 @@ async function posterFromServer(m){return "";
  return `/api/poster?title=${encodeURIComponent(m.title)}&year=${m.year||""}`+(m.alt?`&alt=${encodeURIComponent(m.alt)}`:"");
 }
 async function findPoster(m){
- for(const src of [posterFromServer,posterFromGoogle,posterWikiDirect,posterWikiSearch,posterFromItunes,posterFromTmdb]){
+ for(const src of [posterFromTmdb,posterWikiDirect,posterFromItunes]){
   let url=""; try{url=await src(m);}catch{}
   if(url&&await imageOk(url))return url;
  }
@@ -295,7 +313,7 @@ async function pump(){
   })();
  }
 }
-function hydrateMissingPosters(){return; /* dimatikan (V16) */
+function hydrateMissingPosters(){
  // film di bagian beranda (Populer/Terbaru/Lama) diproses lebih dulu, sisanya menyusul di latar belakang
  const first=new Set([...homeLists.popular,...homeLists.latest,...homeLists.classic]);
  [...first,...movies.filter(m=>!first.has(m))].filter(m=>!m.poster).forEach(m=>ensurePoster(m));
