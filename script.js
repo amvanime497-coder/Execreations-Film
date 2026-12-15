@@ -133,7 +133,7 @@ function closeDetail(){$("detailModal").classList.add("hidden");document.body.st
 // Setiap URL poster dites dulu (gambar benar-benar bisa dimuat) sebelum dipakai.
 // Hasil disimpan di browser; yang gagal dicoba lagi setelah 10 menit.
 // Isi dengan API key TMDB (gratis): https://www.themoviedb.org/settings/api  -> "API Key (v3 auth)"
-const TMDB_API_KEY = "";
+const TMDB_API_KEY = "69beecea49315209636dc5e8b099887c";
 // ===== GOOGLE (poster dari Google Images) =====
 // Google tidak punya link gambar langsung tanpa kunci, jadi pakai Google Custom Search (gratis 100 pencarian/hari):
 //  1. Buat kunci API: https://console.cloud.google.com/apis/credentials  (aktifkan "Custom Search API")
