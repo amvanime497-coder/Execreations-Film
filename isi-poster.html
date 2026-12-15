@@ -41,6 +41,19 @@ const links = fs.existsSync("poster-links.json") ? JSON.parse(fs.readFileSync("p
 const todo = films.filter(f => !f.has && !(links[`${f.title}|${f.year}`] || "").trim());
 console.log(`${films.length} film, ${todo.length} perlu poster.`);
 
+// --- sumber OMDb (poster + rating IMDb). Kunci gratis: 1000 permintaan/hari; kalau habis, besok jalankan lagi (hasil sebelumnya tidak diulang).
+const OMDB = process.env.OMDB_KEY || "1c3b0fbd";
+let omdbHabis = false;
+async function omdb(f) {
+  if (omdbHabis) return "";
+  for (const y of [f.year, ""]) {
+    const d = await getJSON(`https://www.omdbapi.com/?apikey=${OMDB}&type=movie&t=${encodeURIComponent(f.title)}${y ? "&y=" + y : ""}`);
+    if (d && /limit/i.test(d.Error || "")) { omdbHabis = true; console.log("Batas OMDb hari ini habis. Lanjutkan besok."); return ""; }
+    if (d && d.Response === "True" && similar(d.Title || "", f.title))
+      return d.Poster && d.Poster !== "N/A" ? d.Poster.replace(/_SX\d+\.jpg$/, "_SX600.jpg") : "";
+  }
+  return "";
+}
 // --- sumber 0: TMDB (jika kunci diberikan). Jalankan:  TMDB_KEY=kunciAnda node isi-poster.mjs  (Windows PowerShell: $env:TMDB_KEY="kunciAnda"; node isi-poster.mjs)
 const TMDB = process.env.TMDB_KEY || "";
 async function tmdb(f) {
@@ -93,12 +106,13 @@ process.on("SIGINT", () => { save(); console.log("\nTersimpan. Jalankan lagi unt
 for (const f of todo) {
   n++;
   let url = "";
-  for (const src of [tmdb, itunes, wiki]) {
+  for (const src of [omdb, tmdb, itunes, wiki]) {
     try { url = await src(f); } catch {}
     if (url && await imageOk(url)) break;
     url = "";
     await sleep(150);
   }
+  if (!url && omdbHabis) { save(); console.log("Dihentikan; jalankan lagi besok."); process.exit(0); }
   links[`${f.title}|${f.year}`] = url;
   if (url) found++;
   console.log(`[${n}/${todo.length}] ${url ? "OK    " : "GAGAL "} ${f.title} (${f.year})`);
