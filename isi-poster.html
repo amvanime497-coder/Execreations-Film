@@ -1,52 +1,109 @@
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Isi Poster Film – EXECREATIONS MOVIE</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b0b0f;color:#f2f2f4;font:15px/1.5 system-ui,sans-serif}
-header{position:sticky;top:0;background:#101016f2;border-bottom:1px solid #2a2a33;padding:12px 16px;z-index:5}
-h1{margin:0 0 4px;font-size:18px}p{margin:4px 0;color:#a9a9b3}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
-button,.btn{background:#ed2638;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}
-button.sec{background:#26262e}label{color:#cfcfd6}
-main{padding:12px 16px;max-width:980px;margin:auto}
-.row{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #1f1f27}
-.thumb{width:44px;height:64px;border-radius:5px;background:#1b1b22;object-fit:cover}
-.t{font-weight:700}.y{color:#9a9aa5;font-weight:400}
-.f{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-input[type=text]{flex:1 1 260px;min-width:0;background:#17171d;color:#fff;border:1px solid #2f2f39;border-radius:8px;padding:9px 10px;font-size:14px}
-a.s{color:#8ab4ff;align-self:center;white-space:nowrap}.ok input{border-color:#2e9e57}
-</style></head><body>
-<header><h1>Isi Poster Film</h1>
-<p>1) Klik <b>Cari gambar</b> &rarr; 2) klik kanan poster &rarr; <b>Salin alamat gambar</b> &rarr; 3) tempel di kolom. Setelah selesai klik <b>Unduh poster-links.json</b> lalu timpa file itu di project. Tidak perlu API.</p>
-<div class="bar"><span id="cnt"></span>
-<label><input type="checkbox" id="onlyId"> hanya film Indonesia</label>
-<label><input type="checkbox" id="onlyEmpty" checked> sembunyikan yang sudah terisi</label>
-<button id="dl">Unduh poster-links.json</button>
-<label class="btn sec">Muat poster-links.json lama<input id="up" type="file" accept=".json" hidden></label></div></header>
-<main id="list"></main>
-<script>
-const FILMS=[{"t": "Sunday in August", "y": 2004, "id": false}, {"t": "Das Dorf der Freundschaft", "y": 2001, "id": false}, {"t": "Janine F.", "y": 2005, "id": false}, {"t": "Stuttgart Shanghai", "y": 2007, "id": false}, {"t": "Singing Water", "y": 2007, "id": false}, {"t": "Dune", "y": 2021, "id": false}, {"t": "Spider-Man No Way Home", "y": 2021, "id": false}, {"t": "No Time to Die", "y": 2021, "id": false}, {"t": "Shang-Chi and the Legend of the Ten Rings", "y": 2021, "id": false}, {"t": "The Suicide Squad", "y": 2021, "id": false}, {"t": "Free Guy", "y": 2021, "id": false}, {"t": "The French Dispatch", "y": 2021, "id": false}, {"t": "Encanto", "y": 2021, "id": false}, {"t": "The Mitchells vs the Machines", "y": 2021, "id": false}, {"t": "Cruella", "y": 2021, "id": false}, {"t": "Eternals", "y": 2021, "id": false}, {"t": "Everything Everywhere All at Once", "y": 2022, "id": false}, {"t": "Avatar The Way of Water", "y": 2022, "id": false}, {"t": "Black Panther Wakanda Forever", "y": 2022, "id": false}, {"t": "RRR", "y": 2022, "id": false}, {"t": "Puss in Boots The Last Wish", "y": 2022, "id": false}, {"t": "Turning Red", "y": 2022, "id": false}, {"t": "The Menu", "y": 2022, "id": false}, {"t": "Glass Onion A Knives Out Mystery", "y": 2022, "id": false}, {"t": "All Quiet on the Western Front", "y": 2022, "id": false}, {"t": "Doctor Strange in the Multiverse of Madness", "y": 2022, "id": false}, {"t": "Barbie", "y": 2023, "id": false}, {"t": "Spider-Man Across the Spider-Verse", "y": 2023, "id": false}, {"t": "The Super Mario Bros Movie", "y": 2023, "id": false}, {"t": "Guardians of the Galaxy Vol 3", "y": 2023, "id": false}, {"t": "Poor Things", "y": 2023, "id": false}, {"t": "The Boy and the Heron", "y": 2023, "id": false}, {"t": "Wonka", "y": 2023, "id": false}, {"t": "The Creator", "y": 2023, "id": false}, {"t": "Godzilla Minus One", "y": 2023, "id": false}, {"t": "Dune Part Two", "y": 2024, "id": false}, {"t": "Deadpool Wolverine", "y": 2024, "id": false}, {"t": "Inside Out 2", "y": 2024, "id": false}, {"t": "The Wild Robot", "y": 2024, "id": false}, {"t": "The Substance", "y": 2024, "id": false}, {"t": "Furiosa A Mad Max Saga", "y": 2024, "id": false}, {"t": "Godzilla x Kong The New Empire", "y": 2024, "id": false}, {"t": "Beetlejuice Beetlejuice", "y": 2024, "id": false}, {"t": "Sonic the Hedgehog 3", "y": 2024, "id": false}, {"t": "Mickey 17", "y": 2025, "id": false}, {"t": "The Monkey", "y": 2025, "id": false}, {"t": "Paddington in Peru", "y": 2025, "id": false}, {"t": "The Electric State", "y": 2025, "id": false}, {"t": "The Accountant 2", "y": 2025, "id": false}, {"t": "The Old Guard 2", "y": 2025, "id": false}, {"t": "Happy Gilmore 2", "y": 2025, "id": false}, {"t": "Project Hail Mary", "y": 2026, "id": false}, {"t": "Toy Story 5", "y": 2026, "id": false}, {"t": "The Super Mario Galaxy Movie", "y": 2026, "id": false}, {"t": "The Odyssey", "y": 2026, "id": false}, {"t": "Scream 7", "y": 2026, "id": false}, {"t": "28 Years Later The Bone Temple", "y": 2026, "id": false}, {"t": "The Mandalorian and Grogu", "y": 2026, "id": false}, {"t": "Avengers Doomsday", "y": 2026, "id": false}, {"t": "Michael", "y": 2026, "id": false}, {"t": "The Devil Wears Prada 2", "y": 2026, "id": false}, {"t": "Spider-Man Brand New Day", "y": 2026, "id": false}, {"t": "The Hunger Games Sunrise on the Reaping", "y": 2026, "id": false}, {"t": "The Bride", "y": 2026, "id": false}, {"t": "Wuthering Heights", "y": 2026, "id": false}, {"t": "Supergirl", "y": 2026, "id": false}, {"t": "Superman", "y": 2025, "id": false}, {"t": "A Minecraft Movie", "y": 2025, "id": false}, {"t": "28 Years Later", "y": 2025, "id": false}, {"t": "Final Destination Bloodlines", "y": 2025, "id": false}, {"t": "Weapons", "y": 2025, "id": false}, {"t": "The Fantastic Four First Steps", "y": 2025, "id": false}, {"t": "How to Train Your Dragon", "y": 2025, "id": false}, {"t": "Lilo and Stitch", "y": 2025, "id": false}, {"t": "Thunderbolts", "y": 2025, "id": false}, {"t": "Jurassic World Rebirth", "y": 2025, "id": false}, {"t": "KPop Demon Hunters", "y": 2025, "id": false}, {"t": "The Conjuring Last Rites", "y": 2025, "id": false}, {"t": "The Bad Guys 2", "y": 2025, "id": false}, {"t": "Predator Badlands", "y": 2025, "id": false}, {"t": "Zootopia 2", "y": 2025, "id": false}, {"t": "Pengabdi Setan", "y": 2017, "id": true}, {"t": "Pengabdi Setan 2 Communion", "y": 2022, "id": true}, {"t": "Perempuan Tanah Jahanam", "y": 2019, "id": true}, {"t": "KKN di Desa Penari", "y": 2022, "id": true}, {"t": "Sewu Dino", "y": 2023, "id": true}, {"t": "Badarawuhi di Desa Penari", "y": 2024, "id": true}, {"t": "Siksa Kubur", "y": 2024, "id": true}, {"t": "Vina Sebelum 7 Hari", "y": 2024, "id": true}, {"t": "Pabrik Gula", "y": 2025, "id": true}, {"t": "Danur", "y": 2017, "id": true}, {"t": "Kuntilanak", "y": 2006, "id": true}, {"t": "Jelangkung", "y": 2001, "id": true}, {"t": "Rumah Dara", "y": 2009, "id": true}, {"t": "Sebelum Iblis Menjemput", "y": 2018, "id": true}, {"t": "Sebelum Iblis Menjemput Ayat 2", "y": 2020, "id": true}, {"t": "Agak Laen", "y": 2024, "id": true}, {"t": "Kang Mak dari Pee Mak", "y": 2024, "id": true}, {"t": "Laskar Pelangi", "y": 2008, "id": true}, {"t": "Sang Pemimpi", "y": 2009, "id": true}, {"t": "Ada Apa dengan Cinta", "y": 2002, "id": true}, {"t": "Ada Apa dengan Cinta 2", "y": 2016, "id": true}, {"t": "Habibie dan Ainun", "y": 2012, "id": true}, {"t": "Rudy Habibie", "y": 2016, "id": true}, {"t": "Dilan 1990", "y": 2018, "id": true}, {"t": "Dilan 1991", "y": 2019, "id": true}, {"t": "Milea Suara dari Dilan", "y": 2020, "id": true}, {"t": "Mariposa", "y": 2020, "id": true}, {"t": "Dear Nathan", "y": 2017, "id": true}, {"t": "Filosofi Kopi", "y": 2015, "id": true}, {"t": "Filosofi Kopi 2 Ben dan Jody", "y": 2017, "id": true}, {"t": "Cek Toko Sebelah", "y": 2016, "id": true}, {"t": "Cek Toko Sebelah 2", "y": 2022, "id": true}, {"t": "Susah Sinyal", "y": 2017, "id": true}, {"t": "Imperfect", "y": 2019, "id": true}, {"t": "Ngenest", "y": 2015, "id": true}, {"t": "Koala Kumal", "y": 2016, "id": true}, {"t": "Ngeri Ngeri Sedap", "y": 2022, "id": true}, {"t": "Dua Garis Biru", "y": 2019, "id": true}, {"t": "Keluarga Cemara", "y": 2019, "id": true}, {"t": "Ipar Adalah Maut", "y": 2024, "id": true}, {"t": "Miracle in Cell No 7", "y": 2022, "id": true}, {"t": "5 cm", "y": 2012, "id": true}, {"t": "Negeri 5 Menara", "y": 2012, "id": true}, {"t": "Sokola Rimba", "y": 2013, "id": true}, {"t": "Athirah", "y": 2016, "id": true}, {"t": "Gie", "y": 2005, "id": true}, {"t": "3 Hari untuk Selamanya", "y": 2007, "id": true}, {"t": "Eliana Eliana", "y": 2002, "id": true}, {"t": "Ayat-Ayat Cinta", "y": 2008, "id": true}, {"t": "Ayat-Ayat Cinta 2", "y": 2017, "id": true}, {"t": "Surga yang Tak Dirindukan", "y": 2015, "id": true}, {"t": "Critical Eleven", "y": 2017, "id": true}, {"t": "Tenggelamnya Kapal Van der Wijck", "y": 2013, "id": true}, {"t": "Soekarno", "y": 2013, "id": true}, {"t": "Sang Kiai", "y": 2013, "id": true}, {"t": "Guru Bangsa Tjokroaminoto", "y": 2015, "id": true}, {"t": "Kartini", "y": 2017, "id": true}, {"t": "Bumi Manusia", "y": 2019, "id": true}, {"t": "Tjoet Nja Dhien", "y": 1988, "id": true}, {"t": "Pasir Berbisik", "y": 2001, "id": true}, {"t": "Daun di Atas Bantal", "y": 1998, "id": true}, {"t": "Opera Jawa", "y": 2006, "id": true}, {"t": "Kucumbu Tubuh Indahku", "y": 2018, "id": true}, {"t": "Aruna dan Lidahnya", "y": 2018, "id": true}, {"t": "Posesif", "y": 2017, "id": true}, {"t": "Yuni", "y": 2021, "id": true}, {"t": "Before Now and Then", "y": 2022, "id": true}, {"t": "Penyalin Cahaya", "y": 2021, "id": true}, {"t": "Autobiography", "y": 2022, "id": true}, {"t": "Marlina Si Pembunuh dalam Empat Babak", "y": 2017, "id": true}, {"t": "Pintu Terlarang", "y": 2009, "id": true}, {"t": "Modus Anomali", "y": 2012, "id": true}, {"t": "A Copy of My Mind", "y": 2015, "id": true}, {"t": "Janji Joni", "y": 2005, "id": true}, {"t": "Kala", "y": 2007, "id": true}, {"t": "Gundala", "y": 2019, "id": true}, {"t": "Pengepungan di Bukit Duri", "y": 2025, "id": true}, {"t": "Satria Dewa Gatotkaca", "y": 2022, "id": true}, {"t": "Sri Asih", "y": 2022, "id": true}, {"t": "Wiro Sableng 212", "y": 2018, "id": true}, {"t": "Pendekar Tongkat Emas", "y": 2014, "id": true}, {"t": "Headshot", "y": 2016, "id": true}, {"t": "The Night Comes for Us", "y": 2018, "id": true}, {"t": "Buffalo Boys", "y": 2018, "id": true}, {"t": "Foxtrot Six", "y": 2019, "id": true}, {"t": "Hit and Run", "y": 2019, "id": true}, {"t": "Bangkit", "y": 2016, "id": true}, {"t": "Nussa", "y": 2021, "id": true}, {"t": "Si Juki The Movie", "y": 2017, "id": true}, {"t": "Jumbo", "y": 2025, "id": true}, {"t": "Arisan", "y": 2003, "id": true}, {"t": "Berbagi Suami", "y": 2006, "id": true}, {"t": "Cin(T)a", "y": 2009, "id": true}, {"t": "Mencari Hilal", "y": 2015, "id": true}, {"t": "Ali dan Ratu Ratu Queens", "y": 2021, "id": true}, {"t": "Warkop DKI Reborn Jangkrik Boss Part 1", "y": 2016, "id": true}, {"t": "Preman Pensiun", "y": 2019, "id": true}, {"t": "The Raid", "y": 2011, "id": true}, {"t": "The Raid 2 Berandal", "y": 2014, "id": true}, {"t": "Sultan Agung Tahta Perjuangan Cinta", "y": 2018, "id": true}, {"t": "Danur 3 Sunyaruri", "y": 2019, "id": true}, {"t": "Ratu Ilmu Hitam", "y": 2019, "id": true}, {"t": "DreadOut", "y": 2019, "id": true}, {"t": "Pocong the Origin", "y": 2019, "id": true}, {"t": "Habibie dan Ainun 3", "y": 2019, "id": true}, {"t": "My Stupid Boss 2", "y": 2019, "id": true}, {"t": "Bebas", "y": 2019, "id": true}, {"t": "Orang Kaya Baru", "y": 2019, "id": true}, {"t": "27 Steps of May", "y": 2019, "id": true}, {"t": "Wedding Agreement", "y": 2019, "id": true}, {"t": "Iqro My Universe", "y": 2019, "id": true}, {"t": "Koki Koki Cilik 2", "y": 2019, "id": true}, {"t": "Rumah Merah Putih", "y": 2019, "id": true}, {"t": "Down Swan", "y": 2019, "id": true}, {"t": "Yowis Ben 2", "y": 2019, "id": true}, {"t": "Mantan Manten", "y": 2019, "id": true}, {"t": "Susi Susanti Love All", "y": 2019, "id": true}, {"t": "Tarung Sarung", "y": 2020, "id": true}, {"t": "Selesai", "y": 2021, "id": true}, {"t": "Paranoia", "y": 2021, "id": true}, {"t": "Yowis Ben Finale", "y": 2021, "id": true}, {"t": "Tersanjung The Movie", "y": 2021, "id": true}, {"t": "Cinta Pertama Kedua dan Ketiga", "y": 2022, "id": true}, {"t": "Bus Om Bebek", "y": 2022, "id": true}, {"t": "Dear Nathan Thank You Salma", "y": 2022, "id": true}, {"t": "Trah 7", "y": 2022, "id": true}, {"t": "Cek Ombak Melulu", "y": 2022, "id": true}, {"t": "Enam Batang", "y": 2022, "id": true}, {"t": "Ada Mertua di Rumahku", "y": 2022, "id": true}, {"t": "Merindu Cahaya de Amstel", "y": 2022, "id": true}, {"t": "Teluh", "y": 2022, "id": true}, {"t": "Ben dan Jody", "y": 2022, "id": true}, {"t": "Akad", "y": 2022, "id": true}, {"t": "Kukira Kau Rumah", "y": 2022, "id": true}, {"t": "Arini by Love Inc", "y": 2022, "id": true}, {"t": "Cinta Warung Sebelah", "y": 2022, "id": true}, {"t": "Pelangi Tanpa Warna", "y": 2022, "id": true}, {"t": "Clandestine", "y": 2022, "id": true}, {"t": "Garis Waktu", "y": 2022, "id": true}, {"t": "Ivanna", "y": 2022, "id": true}, {"t": "The Doll 3", "y": 2022, "id": true}, {"t": "Qodrat", "y": 2022, "id": true}, {"t": "Jailangkung Sandekala", "y": 2022, "id": true}, {"t": "Qorin", "y": 2022, "id": true}, {"t": "Kuntilanak 3", "y": 2022, "id": true}, {"t": "Pamali", "y": 2022, "id": true}, {"t": "Inang", "y": 2022, "id": true}, {"t": "Sayap Sayap Patah", "y": 2022, "id": true}, {"t": "Mencuri Raden Saleh", "y": 2022, "id": true}, {"t": "Rumah Kuntilanak", "y": 2022, "id": true}, {"t": "Mumun", "y": 2022, "id": true}, {"t": "Mendarat Darurat", "y": 2022, "id": true}, {"t": "Noktah Merah Perkawinan", "y": 2022, "id": true}, {"t": "Lara Ati", "y": 2022, "id": true}, {"t": "Jagat Arwah", "y": 2022, "id": true}, {"t": "Perempuan Bergaun Merah", "y": 2022, "id": true}, {"t": "Like dan Share", "y": 2022, "id": true}, {"t": "Tumbal Kanjeng Iblis", "y": 2022, "id": true}, {"t": "Ghost Writer 2", "y": 2022, "id": true}, {"t": "The Sacred Riana 2 Bloody Mary", "y": 2022, "id": true}, {"t": "Perfect Strangers", "y": 2022, "id": true}, {"t": "Ashiap Man", "y": 2022, "id": true}, {"t": "Oma The Demonic", "y": 2022, "id": true}, {"t": "Tutuge", "y": 2022, "id": true}, {"t": "Cinta Subuh", "y": 2022, "id": true}, {"t": "Waktu Maghrib", "y": 2023, "id": true}, {"t": "Suzzanna Malam Jumat Kliwon", "y": 2023, "id": true}, {"t": "Ketika Berhenti di Sini", "y": 2023, "id": true}, {"t": "Air Mata di Ujung Sajadah", "y": 2023, "id": true}, {"t": "Buya Hamka Vol I", "y": 2023, "id": true}, {"t": "Khanzab", "y": 2023, "id": true}, {"t": "Sosok Ketiga", "y": 2023, "id": true}, {"t": "Jalan yang Jauh Jangan Lupa Pulang", "y": 2023, "id": true}, {"t": "Hello Ghost", "y": 2023, "id": true}, {"t": "Mangkujiwo 2", "y": 2023, "id": true}, {"t": "Hati Suhita", "y": 2023, "id": true}, {"t": "Bayi Ajaib", "y": 2023, "id": true}, {"t": "Susuk Kutukan Kecantikan", "y": 2023, "id": true}, {"t": "Galaksi", "y": 2023, "id": true}, {"t": "Alena Anak Ratu Iblis", "y": 2023, "id": true}, {"t": "Balada Si Roy", "y": 2023, "id": true}, {"t": "Dear David", "y": 2023, "id": true}, {"t": "Para Betina Pengikut Iblis", "y": 2023, "id": true}, {"t": "Bismillah Kunikahi Suamimu", "y": 2023, "id": true}, {"t": "Pesugihan Bersekutu dengan Iblis", "y": 2023, "id": true}, {"t": "Virgo and the Sparklings", "y": 2023, "id": true}, {"t": "Zodiac Apa Bintangmu", "y": 2023, "id": true}, {"t": "Losmen Melati", "y": 2023, "id": true}, {"t": "Hantu Baru", "y": 2023, "id": true}, {"t": "Surga di Bawah Langit", "y": 2023, "id": true}, {"t": "My Idiot Brother 2 Angel Kami Semua Punya Mimpi", "y": 2023, "id": true}, {"t": "Kajiman Iblis Terkejam Penagih Janji", "y": 2023, "id": true}, {"t": "Jin Khodam", "y": 2023, "id": true}, {"t": "Detektif Jaga Jarak", "y": 2023, "id": true}, {"t": "Spirit Doll", "y": 2023, "id": true}, {"t": "Star Syndrome", "y": 2023, "id": true}, {"t": "Kutukan Sembilan Setan", "y": 2023, "id": true}, {"t": "200 Pounds Beauty", "y": 2023, "id": true}, {"t": "Why Do You Love Me", "y": 2023, "id": true}, {"t": "Ganjil Genap", "y": 2023, "id": true}, {"t": "Mantra Surugana", "y": 2023, "id": true}, {"t": "Dunia Tanpa Suara", "y": 2023, "id": true}, {"t": "Primbon", "y": 2023, "id": true}, {"t": "Catatan Si Boy", "y": 2023, "id": true}, {"t": "Sleep Call", "y": 2023, "id": true}, {"t": "Kisah Tanah Jawa Pocong Gundul", "y": 2023, "id": true}, {"t": "Budi Pekerti", "y": 2023, "id": true}, {"t": "Jatuh Cinta Seperti di Film Film", "y": 2023, "id": true}, {"t": "13 Bom di Jakarta", "y": 2023, "id": true}, {"t": "Kejar Mimpi Gaspol", "y": 2023, "id": true}, {"t": "Ancika Dia yang Bersamaku 1995", "y": 2024, "id": true}, {"t": "Pemandi Jenazah", "y": 2024, "id": true}, {"t": "Kereta Berdarah", "y": 2024, "id": true}, {"t": "Munkar", "y": 2024, "id": true}, {"t": "Paku Tanah Jawa", "y": 2024, "id": true}, {"t": "Sekawan Limo", "y": 2024, "id": true}, {"t": "Santet Segoro Pitu", "y": 2024, "id": true}, {"t": "Bila Esok Ibu Tiada", "y": 2024, "id": true}, {"t": "The Shadow Strays", "y": 2024, "id": true}, {"t": "Home Sweet Loan", "y": 2024, "id": true}, {"t": "Petaka Gunung Gede", "y": 2025, "id": true}, {"t": "Qodrat 2", "y": 2025, "id": true}, {"t": "Perayaan Mati Rasa", "y": 2025, "id": true}, {"t": "Komang", "y": 2025, "id": true}, {"t": "Sore Istri dari Masa Depan", "y": 2025, "id": true}, {"t": "Pembantaian Dukun Santet", "y": 2025, "id": true}, {"t": "Sayap Sayap Patah 2", "y": 2025, "id": true}, {"t": "Agak Laen Menyala Pantiku", "y": 2025, "id": true}, {"t": "Pemukiman Setan", "y": 2025, "id": true}, {"t": "Pengantin Setan", "y": 2025, "id": true}, {"t": "Muslihat", "y": 2025, "id": true}, {"t": "Ketindihan", "y": 2025, "id": true}, {"t": "Abadi Nan Jaya", "y": 2025, "id": true}, {"t": "Sampai Jumpa Selamat Tinggal", "y": 2025, "id": true}, {"t": "Rangga dan Cinta", "y": 2025, "id": true}, {"t": "Norma Antara Mertua dan Menantu", "y": 2025, "id": true}, {"t": "Gowok Kamasutra Jawa", "y": 2025, "id": true}, {"t": "Tinggal Meninggal", "y": 2025, "id": true}, {"t": "Esok Tanpa Ibu", "y": 2025, "id": true}, {"t": "Tukar Takdir", "y": 2025, "id": true}, {"t": "Rumah untuk Alie", "y": 2025, "id": true}, {"t": "Suka Duka Tawa", "y": 2026, "id": true}, {"t": "Malam 3 Yasinan", "y": 2026, "id": true}, {"t": "Penunggu Rumah Buto Ijo", "y": 2026, "id": true}, {"t": "Penerbangan Terakhir", "y": 2026, "id": true}, {"t": "Kafir Gerbang Sukma", "y": 2026, "id": true}, {"t": "Monster Pabrik Rambut", "y": 2026, "id": true}, {"t": "Warkop DKI Viralin Doong", "y": 2026, "id": true}, {"t": "Na Willa", "y": 2026, "id": true}, {"t": "Tunggu Aku Sukses Nanti", "y": 2026, "id": true}, {"t": "Conjurig", "y": 2026, "id": true}, {"t": "Lobang Buaya", "y": 2026, "id": true}, {"t": "The Doll Ghawiah", "y": 2026, "id": true}, {"t": "Pok Ame Ame", "y": 2026, "id": true}, {"t": "Filosofi Teras", "y": 2026, "id": true}, {"t": "3726 MDPL", "y": 2026, "id": true}, {"t": "5 cm Revolusi Hati", "y": 2026, "id": true}, {"t": "Laut Bercerita", "y": 2026, "id": true}, {"t": "Merah Sebelum Fajar", "y": 2026, "id": true}, {"t": "NAZA", "y": 2026, "id": true}, {"t": "Ghost Writer", "y": 2019, "id": true}, {"t": "Mekah I'm Coming", "y": 2019, "id": true}, {"t": "Si Doel the Movie 2", "y": 2019, "id": true}, {"t": "Si Doel the Movie 3", "y": 2020, "id": true}, {"t": "Teman Tapi Menikah 2", "y": 2020, "id": true}, {"t": "Sobat Ambyar", "y": 2021, "id": true}, {"t": "Kisah untuk Geri", "y": 2021, "id": true}, {"t": "Gara Gara Warisan", "y": 2022, "id": true}, {"t": "Mudik", "y": 2022, "id": true}, {"t": "Father dan Son", "y": 2022, "id": true}, {"t": "Uti Deng Keke", "y": 2022, "id": true}, {"t": "Nariti", "y": 2022, "id": true}, {"t": "Nagih Janji Cinta", "y": 2022, "id": true}, {"t": "Hidayah", "y": 2023, "id": true}, {"t": "Puisi Cinta yang Membunuh", "y": 2023, "id": true}, {"t": "Gita Cinta dari SMA", "y": 2023, "id": true}, {"t": "Cherish dan Ruelle", "y": 2023, "id": true}, {"t": "Berbalas Kejam", "y": 2023, "id": true}, {"t": "Kembang Api", "y": 2023, "id": true}, {"t": "Perjanjian Gaib", "y": 2023, "id": true}, {"t": "Iblis dalam Darah", "y": 2023, "id": true}, {"t": "Bukannya Aku Tidak Mau Nikah", "y": 2023, "id": true}, {"t": "Buya Hamka Vol II", "y": 2023, "id": true}, {"t": "Srimulat Hidup Memang Komedi", "y": 2023, "id": true}, {"t": "Trinil Kembalikan Tubuhku", "y": 2024, "id": true}, {"t": "Sehidup Semati", "y": 2024, "id": true}, {"t": "Jurnal Risa", "y": 2024, "id": true}, {"t": "Pusaka", "y": 2024, "id": true}, {"t": "Romeo Ingkar Janji", "y": 2024, "id": true}, {"t": "Cinta Tak Seindah Drama Korea", "y": 2024, "id": true}, {"t": "Pasutri Gaje", "y": 2024, "id": true}, {"t": "Tuhan Izinkan Aku Berdosa", "y": 2024, "id": true}, {"t": "Kuasa Gelap", "y": 2024, "id": true}, {"t": "Heartbreak Motel", "y": 2024, "id": true}, {"t": "Hanya Namamu Dalam Doaku", "y": 2024, "id": true}, {"t": "Bolehkah Sekali Saja Kumenangis", "y": 2024, "id": true}, {"t": "Suzzanna Santet Dosa di Atas Dosa", "y": 2025, "id": true}, {"t": "Senin Harga Naik", "y": 2025, "id": true}, {"t": "Alas Roban", "y": 2025, "id": true}, {"t": "Check Out Sekarang Pay Later", "y": 2026, "id": true}];
-let vals={};try{vals=JSON.parse(localStorage.getItem("posterVals")||"{}")}catch{}
-const $=id=>document.getElementById(id),list=$("list");
-function save(){try{localStorage.setItem("posterVals",JSON.stringify(vals))}catch{}}
-function count(){const n=Object.values(vals).filter(v=>v&&v.trim()).length;$("cnt").textContent=n+" / "+FILMS.length+" terisi"}
-function render(){
- list.innerHTML="";const oi=$("onlyId").checked,oe=$("onlyEmpty").checked;
- FILMS.forEach((f,i)=>{const k=f.t+"|"+f.y,v=vals[k]||"";
-  if(oi&&!f.id)return;if(oe&&v.trim())return;
-  const r=document.createElement("div");r.className="row"+(v?" ok":"");
-  const th=document.createElement("img");th.className="thumb";th.alt="";if(v)th.src=v;
-  const b=document.createElement("div");
-  b.innerHTML='<div class="t"></div><div class="f"><a class="s" target="_blank" rel="noopener">Cari gambar &#8599;</a><input type="text" placeholder="Tempel alamat gambar di sini (https://...)"></div>';
-  b.querySelector(".t").innerHTML=f.t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+' <span class="y">('+f.y+')</span>';
-  b.querySelector("a").href="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(f.t+" "+f.y+" film poster");
-  const inp=b.querySelector("input");inp.value=v;
-  inp.addEventListener("change",()=>{vals[k]=inp.value.trim();th.src=vals[k]||"";r.classList.toggle("ok",!!vals[k]);save();count()});
-  r.append(th,b);list.append(r);});
- count();
+// Cara pakai (sekali saja, di laptop Anda, butuh Node.js 18+):
+//   1. Taruh file ini di folder yang sama dengan index.html
+//   2. Buka terminal VS Code di folder itu, jalankan:  node isi-poster.mjs
+//   3. Tunggu sampai selesai (boleh dihentikan dengan Ctrl+C, lanjut lagi nanti).
+// Hasil: poster-links.json terisi link poster asli. Web memakainya tanpa API.
+import fs from "node:fs";
+import vm from "node:vm";
+
+const un = s => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const clean = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const loose = s => clean(s).replace(/\b(the|a|an|and|of|in|to|vs|x)\b/g, " ").split(" ").filter(Boolean);
+function similar(a, b) {
+  const x = new Set(loose(a)), y = new Set(loose(b));
+  if (!x.size || !y.size) return false;
+  let hit = 0; x.forEach(w => y.has(w) && hit++);
+  return hit / Math.max(x.size, y.size) >= 0.6;
 }
-$("onlyId").onchange=$("onlyEmpty").onchange=render;
-$("dl").onclick=()=>{const out={};FILMS.forEach(f=>{const k=f.t+"|"+f.y;out[k]=(vals[k]||"").trim()});
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));a.download="poster-links.json";a.click();};
-$("up").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());Object.keys(d).forEach(k=>{if(d[k])vals[k]=d[k]});save();render();}catch{alert("File tidak valid")}};
-render();
-</script></body></html>
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function getJSON(url) {
+  try { const r = await fetch(url, { headers: { "User-Agent": "poster-filler/1.0" } }); return r.ok ? await r.json() : null; }
+  catch { return null; }
+}
+async function imageOk(url) {
+  try { const r = await fetch(url, { method: "HEAD" }); return r.ok && (r.headers.get("content-type") || "").startsWith("image"); }
+  catch { return false; }
+}
+
+// --- baca daftar film dari index.html + film-baru.js ---
+const html = fs.readFileSync("index.html", "utf8");
+const films = [];
+for (const m of html.matchAll(/<article class="movie-card"([^>]*)>(.*?)<h3>(.*?)<\/h3>/gs)) {
+  const year = Number((m[1].match(/data-year="(\d*)"/) || [])[1]) || 0;
+  films.push({ title: un(m[3]), year, has: /<img[^>]+src="[^"]+"/.test(m[2]) });
+}
+if (fs.existsSync("film-baru.js")) {
+  const ctx = {};
+  vm.runInNewContext(fs.readFileSync("film-baru.js", "utf8").replace(/\bconst /g, "var "), ctx);
+  (ctx.FILM_BARU || []).forEach(f => films.push({ title: f.title, year: f.year, has: !!f.poster }));
+}
+const links = fs.existsSync("poster-links.json") ? JSON.parse(fs.readFileSync("poster-links.json", "utf8")) : {};
+const todo = films.filter(f => !f.has && !(links[`${f.title}|${f.year}`] || "").trim());
+console.log(`${films.length} film, ${todo.length} perlu poster.`);
+
+// --- sumber 0: TMDB (jika kunci diberikan). Jalankan:  TMDB_KEY=kunciAnda node isi-poster.mjs  (Windows PowerShell: $env:TMDB_KEY="kunciAnda"; node isi-poster.mjs)
+const TMDB = process.env.TMDB_KEY || "";
+async function tmdb(f) {
+  if (!TMDB) return "";
+  const B = "https://api.themoviedb.org/3", K = "api_key=" + TMDB;
+  let hit = null;
+  for (const lang of ["id-ID", "en-US"]) {
+    const d = await getJSON(`${B}/search/movie?${K}&language=${lang}&query=${encodeURIComponent(f.title)}`);
+    const list = ((d && d.results) || []).filter(x => x.poster_path && (similar(x.title || "", f.title) || similar(x.original_title || "", f.title)));
+    const yr = x => Number(String(x.release_date || "").slice(0, 4)) || 0;
+    hit = list.find(x => f.year && yr(x) === f.year) || list.find(x => f.year && Math.abs(yr(x) - f.year) <= 1);
+    if (hit) break;
+  }
+  if (!hit) return "";
+  const im = await getJSON(`${B}/movie/${hit.id}/images?${K}&include_image_language=id,en,null`);
+  const ps = (im && im.posters) || [];
+  const best = l => ps.filter(p => l === "any" ? true : p.iso_639_1 === l).sort((a, b) => b.vote_average - a.vote_average)[0];
+  const pick = best("id") || best("en") || best("any");
+  return "https://image.tmdb.org/t/p/w500" + (pick ? pick.file_path : hit.poster_path);
+}
+// --- sumber 1: iTunes (poster resmi) ---
+async function itunes(f) {
+  for (const country of ["us", "id"]) {
+    const d = await getJSON(`https://itunes.apple.com/search?media=movie&entity=movie&limit=10&country=${country}&term=${encodeURIComponent(f.title)}`);
+    const list = (d && d.results) || [];
+    const ok = r => r.artworkUrl100 && similar(r.trackName || "", f.title);
+    const best = list.find(r => ok(r) && (!f.year || Math.abs(new Date(r.releaseDate).getFullYear() - f.year) <= 1));
+    if (best) return best.artworkUrl100.replace(/\/\d+x\d+bb\./, "/600x900bb.");
+  }
+  return "";
+}
+// --- sumber 2: Wikipedia (gambar utama artikel film = poster) ---
+async function wiki(f) {
+  for (const q of [`${f.title} ${f.year} film`, `${f.title} film`]) {
+    const d = await getJSON("https://en.wikipedia.org/w/api.php?format=json&action=query&generator=search&gsrlimit=6&gsrnamespace=0&prop=pageimages|description&piprop=thumbnail&pithumbsize=600&gsrsearch=" + encodeURIComponent(q));
+    const pages = d && d.query && Object.values(d.query.pages || {});
+    if (!pages) continue;
+    pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+    const hit = pages.find(p => p.thumbnail && /film|movie/i.test((p.description || "") + p.title) &&
+      similar((p.title || "").replace(/\s*\(.*\)\s*$/, ""), f.title) &&
+      !/novel|television|video game|soundtrack|album/i.test(p.description || ""));
+    if (hit) return hit.thumbnail.source;
+  }
+  return "";
+}
+
+let found = 0, n = 0;
+const save = () => fs.writeFileSync("poster-links.json", JSON.stringify(links, null, 1));
+process.on("SIGINT", () => { save(); console.log("\nTersimpan. Jalankan lagi untuk melanjutkan."); process.exit(0); });
+for (const f of todo) {
+  n++;
+  let url = "";
+  for (const src of [tmdb, itunes, wiki]) {
+    try { url = await src(f); } catch {}
+    if (url && await imageOk(url)) break;
+    url = "";
+    await sleep(150);
+  }
+  links[`${f.title}|${f.year}`] = url;
+  if (url) found++;
+  console.log(`[${n}/${todo.length}] ${url ? "OK    " : "GAGAL "} ${f.title} (${f.year})`);
+  if (n % 20 === 0) save();
+  await sleep(300);
+}
+save();
+console.log(`Selesai: ${found} dari ${todo.length} poster ditemukan. Yang GAGAL isi manual di poster-links.json.`);
