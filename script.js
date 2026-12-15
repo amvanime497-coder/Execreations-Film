@@ -151,7 +151,36 @@ async function posterFromGoogle(m){
  for(const x of tall){ if(x.link&&await imageOk(x.link))return x.link; }
  return "";
 }
-const CACHE_KEY = "execPosterCacheV4", CACHE_RETRY_MS = 10*60*1000;
+// ===== OMDb (poster + rating IMDb) =====
+// Kunci gratis OMDb dibatasi 1000 permintaan/hari. Hasil disimpan di browser; jika batas habis, pencarian OMDb berhenti otomatis.
+const OMDB_API_KEY = "1c3b0fbd";
+let omdbHabis=false;
+async function omdbGet(m){
+ if(!OMDB_API_KEY||omdbHabis)return null;
+ const names=[m.title].concat(m.alt?[m.alt]:[]);
+ for(const n of names){
+  for(const y of [m.year,""]){
+   const d=await getJSON(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&type=movie&t=${encodeURIComponent(n)}${y?"&y="+y:""}`);
+   if(d&&/limit/i.test(d.Error||"")){omdbHabis=true;return null;}
+   if(d&&d.Response==="True"&&titleSimilar(d.Title||"",n))return d;
+  }
+ }
+ return null;
+}
+function updateRating(m){
+ document.querySelectorAll(".movie-card").forEach(node=>{
+  if(node.dataset.title!==m.title||node.dataset.year!==String(m.year))return;
+  const b=node.querySelector(".rating");if(b)b.textContent="★ "+rt(m);
+  const y=node.querySelector(".year");if(y)y.textContent=`${m.year||"Tahun —"} · ★ ${rt(m)}/10`;
+ });
+}
+async function posterFromOmdb(m){
+ const d=await omdbGet(m); if(!d)return "";
+ const r=parseFloat(d.imdbRating);
+ if(m.est&&r>0){m.rating=r;m.est=false;updateRating(m);} // rating IMDb asli menggantikan perkiraan
+ return d.Poster&&d.Poster!=="N/A"?d.Poster.replace(/_SX\d+\.jpg$/,"_SX600.jpg"):"";
+}
+const CACHE_KEY = "execPosterCacheV4", CACHE_RETRY_MS = 6*60*60*1000;
 try{["execPosterCacheV3","execPosterCacheV2","execPosterCache"].forEach(k=>localStorage.removeItem(k));}catch{}
 let posterCache = {};
 try{posterCache=JSON.parse(localStorage.getItem(CACHE_KEY)||"{}");}catch{posterCache={};}
@@ -295,7 +324,7 @@ async function posterFromServer(m){return "";
  return `/api/poster?title=${encodeURIComponent(m.title)}&year=${m.year||""}`+(m.alt?`&alt=${encodeURIComponent(m.alt)}`:"");
 }
 async function findPoster(m){
- for(const src of [posterFromTmdb,posterWikiDirect,posterFromItunes]){
+ for(const src of [posterFromOmdb,posterFromTmdb,posterWikiDirect,posterFromItunes]){
   let url=""; try{url=await src(m);}catch{}
   if(url&&await imageOk(url))return url;
  }
