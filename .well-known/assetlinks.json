@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.execreations_film.twa",
+    "sha256_cert_fingerprints": ["2A:E5:51:39:6E:B0:A1:68:E2:52:60:11:89:A8:CD:03:93:66:64:79:C8:22:3D:59:B9:3B:95:CD:C2:C7:B8:5E"]
+  }
+}]
